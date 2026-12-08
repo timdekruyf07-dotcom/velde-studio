@@ -1,94 +1,63 @@
 /* ==========================================================
    VELDE® STUDIO
-   03 — SCRIPT.JS
+   SCRIPT.JS — VERSION 1.1
    Architecture & Interior Design
+
+   Native JavaScript
+   GitHub Pages compatible
+   PNG image support
 ========================================================== */
 
 "use strict";
 
 
 /* ==========================================================
-   01. GLOBAL CONFIGURATION
+   01. CONFIGURATION
 ========================================================== */
 
 const CONFIG = Object.freeze({
 
     loaderDuration: 1500,
-
     loaderExitDelay: 450,
-
     loaderMaximumDuration: 4000,
 
     desktopBreakpoint: 768,
 
     heroParallaxStrength: 0.18,
-
     architectureParallaxStrength: 100,
-
     marqueeMovement: 650,
 
     counterDuration: 1600,
-
     cursorSmoothing: 0.17,
-
     animationThreshold: 0.12
 
 });
 
 
 /* ==========================================================
-   02. DOM UTILITIES
+   02. UTILITIES
 ========================================================== */
 
-const $ = (selector, parent = document) => {
+const $ = (selector, parent = document) =>
+    parent.querySelector(selector);
 
-    return parent.querySelector(selector);
+const $$ = (selector, parent = document) =>
+    Array.from(parent.querySelectorAll(selector));
 
-};
+const clamp = (value, minimum, maximum) =>
+    Math.min(Math.max(value, minimum), maximum);
 
-const $$ = (selector, parent = document) => {
+const lerp = (start, end, amount) =>
+    start + (end - start) * amount;
 
-    return Array.from(parent.querySelectorAll(selector));
+const easeOutCubic = value =>
+    1 - Math.pow(1 - value, 3);
 
-};
+const viewportHeight = () =>
+    window.innerHeight;
 
-const clamp = (value, minimum, maximum) => {
-
-    return Math.min(Math.max(value, minimum), maximum);
-
-};
-
-const lerp = (start, end, amount) => {
-
-    return start + (end - start) * amount;
-
-};
-
-const easeOutCubic = value => {
-
-    return 1 - Math.pow(1 - value, 3);
-
-};
-
-const easeInOutCubic = value => {
-
-    return value < 0.5
-        ? 4 * value * value * value
-        : 1 - Math.pow(-2 * value + 2, 3) / 2;
-
-};
-
-const viewportHeight = () => {
-
-    return window.innerHeight;
-
-};
-
-const viewportWidth = () => {
-
-    return window.innerWidth;
-
-};
+const viewportWidth = () =>
+    window.innerWidth;
 
 
 /* ==========================================================
@@ -122,10 +91,12 @@ function isDesktop() {
 function supportsCustomCursor() {
 
     return (
+
         isDesktop() &&
         pointerPreference.matches &&
         hoverPreference.matches &&
         !prefersReducedMotion()
+
     );
 
 }
@@ -140,55 +111,44 @@ const DOM = {
     body: document.body,
 
     loader: $("#introLoader"),
-
     loaderCounter: $("#loaderCounter"),
-
     loaderProgress: $(".loader-progress-fill"),
 
     header: $("#siteHeader"),
 
     hero: $(".hero"),
-
     heroImage: $("#heroImage"),
-
     heroHeading: $(".hero-heading"),
 
     menuToggle: $("#menuToggle"),
-
     mobileMenu: $("#mobileMenu"),
 
     approachSection: $(".approach-section"),
 
-    architectureComposition: $(".architectural-composition"),
+    architectureComposition:
+        $(".architectural-composition"),
 
     architectureLeft: $(".shape-left"),
-
     architectureRight: $(".shape-right"),
 
     marquee: $(".marquee-track"),
 
     featuredProject: $(".featured-project"),
 
-    featuredProjectImage: $(".featured-project-image"),
+    featuredProjectImage:
+        $(".featured-project-image"),
 
     projectDialog: $("#projectDialog"),
 
     dialogClose: $("#dialogClose"),
-
     dialogImage: $("#dialogImage"),
-
     dialogCategory: $("#dialogCategory"),
-
     dialogTitle: $("#dialogTitle"),
-
     dialogDescription: $("#dialogDescription"),
-
     dialogLocation: $("#dialogLocation"),
-
     dialogYear: $("#dialogYear"),
 
     customCursor: $("#customCursor"),
-
     cursorText: $("#cursorText"),
 
     backToTop: $("#backToTop")
@@ -205,13 +165,10 @@ const STATE = {
     initialized: false,
 
     loading: true,
-
     menuOpen: false,
-
     dialogOpen: false,
 
     scrollY: window.scrollY || 0,
-
     previousScrollY: window.scrollY || 0,
 
     framePending: false,
@@ -219,23 +176,18 @@ const STATE = {
     lastFocusedElement: null,
 
     loaderFinished: false,
-
     loaderAnimationFrame: null,
 
     cursorFrame: null,
-
     cursorVisible: false,
 
     cursorX: 0,
-
     cursorY: 0,
 
     cursorTargetX: 0,
-
     cursorTargetY: 0,
 
     cursorScale: 0.7,
-
     cursorTargetScale: 0.7
 
 };
@@ -243,6 +195,7 @@ const STATE = {
 
 /* ==========================================================
    06. PROJECT DATA
+   All image paths use PNG
 ========================================================== */
 
 const PROJECTS = Object.freeze({
@@ -253,15 +206,18 @@ const PROJECTS = Object.freeze({
 
         category: "01 / Residential Architecture",
 
-        image: "assets/images/project-01.jpg",
+        image: "assets/images/project-01.png",
 
-        alt: "Contemporary sculptural concrete architecture",
+        alt:
+            "Sculptural contemporary concrete residence " +
+            "in a rocky landscape at sunset",
 
         location: "Denmark",
 
         year: "2025",
 
         description:
+
             "An exploration of permanence, materiality and light. " +
             "The Concrete House brings together sculptural forms " +
             "and carefully considered spaces, creating a quiet " +
@@ -276,15 +232,18 @@ const PROJECTS = Object.freeze({
 
         category: "02 / Hospitality Architecture",
 
-        image: "assets/images/project-02.jpg",
+        image: "assets/images/project-02.png",
 
-        alt: "Minimalist coastal architecture",
+        alt:
+            "Minimalist glass and concrete residence " +
+            "overlooking calm water",
 
         location: "Norway",
 
         year: "2024",
 
         description:
+
             "A retreat designed around the natural rhythms of its " +
             "surroundings. Warm materials, understated detailing " +
             "and expansive views create an atmosphere of calm, " +
@@ -299,15 +258,18 @@ const PROJECTS = Object.freeze({
 
         category: "03 / Cultural Architecture",
 
-        image: "assets/images/project-03.jpg",
+        image: "assets/images/project-03.png",
 
-        alt: "Architectural pavilion with repeating curved forms",
+        alt:
+            "Architectural pavilion featuring sweeping " +
+            "curved concrete structures",
 
         location: "Sweden",
 
         year: "2025",
 
         description:
+
             "A contemporary interpretation of rhythm and repetition. " +
             "The pavilion uses curved structural elements to guide " +
             "movement, frame perspectives and create a constantly " +
@@ -319,21 +281,24 @@ const PROJECTS = Object.freeze({
 
         title: "North Residence",
 
-        category: "04 / Residential Interiors",
+        category: "04 / Residential Architecture",
 
-        image: "assets/images/project-04.jpg",
+        image: "assets/images/project-04.png",
 
-        alt: "Warm contemporary Scandinavian interior",
+        alt:
+            "Minimalist concrete residence overlooking " +
+            "a coastal landscape at sunset",
 
         location: "Copenhagen, Denmark",
 
         year: "2026",
 
         description:
-            "An understated residential interior shaped by natural " +
-            "materials and thoughtful proportions. North Residence " +
-            "balances warmth with simplicity, creating a home that " +
-            "feels both contemporary and timeless."
+
+            "An understated residence shaped by natural materials, " +
+            "thoughtful proportions and expansive views. North " +
+            "Residence balances warmth with simplicity, creating " +
+            "a quiet connection between architecture and landscape."
 
     }
 
@@ -345,14 +310,6 @@ const PROJECTS = Object.freeze({
 ========================================================== */
 
 function updateBodyScrollLock() {
-
-    const shouldLock = (
-
-        STATE.loading ||
-        STATE.menuOpen ||
-        STATE.dialogOpen
-
-    );
 
     DOM.body.classList.toggle(
         "is-loading",
@@ -369,7 +326,11 @@ function updateBodyScrollLock() {
         STATE.dialogOpen
     );
 
-    if (!shouldLock) {
+    if (
+        !STATE.loading &&
+        !STATE.menuOpen &&
+        !STATE.dialogOpen
+    ) {
 
         DOM.body.style.removeProperty("overflow");
 
@@ -432,11 +393,7 @@ function finishLoader() {
 
     window.setTimeout(() => {
 
-        if (DOM.loader) {
-
-            DOM.loader.classList.add("is-hidden");
-
-        }
+        DOM.loader?.classList.add("is-hidden");
 
         STATE.loading = false;
 
@@ -448,10 +405,7 @@ function finishLoader() {
 
             if (DOM.loader) {
 
-                DOM.loader.setAttribute(
-                    "hidden",
-                    ""
-                );
+                DOM.loader.hidden = true;
 
                 DOM.loader.style.display = "none";
 
@@ -476,29 +430,26 @@ function initializeLoader() {
 
     const startTime = performance.now();
 
-    let heroReady = !DOM.heroImage;
+    let heroReady =
+        !DOM.heroImage || DOM.heroImage.complete;
 
-    if (DOM.heroImage) {
+    if (DOM.heroImage && !heroReady) {
 
-        heroReady = DOM.heroImage.complete;
+        const markReady = () => {
+
+            heroReady = true;
+
+        };
 
         DOM.heroImage.addEventListener(
             "load",
-            () => {
-
-                heroReady = true;
-
-            },
+            markReady,
             { once: true }
         );
 
         DOM.heroImage.addEventListener(
             "error",
-            () => {
-
-                heroReady = true;
-
-            },
+            markReady,
             { once: true }
         );
 
@@ -509,22 +460,28 @@ function initializeLoader() {
         const elapsed = currentTime - startTime;
 
         const progress = clamp(
+
             elapsed / CONFIG.loaderDuration,
+
             0,
+
             1
+
         );
 
-        const visualProgress =
-            easeOutCubic(progress) * 96;
-
-        updateLoaderProgress(visualProgress);
+        updateLoaderProgress(
+            easeOutCubic(progress) * 96
+        );
 
         if (
+
             progress >= 1 &&
+
             (
                 heroReady ||
                 elapsed >= CONFIG.loaderMaximumDuration
             )
+
         ) {
 
             finishLoader();
@@ -550,18 +507,21 @@ function initializeLoader() {
 
 
 /* ==========================================================
-   09. IMAGE ERROR HANDLING
+   09. IMAGE HANDLING
 ========================================================== */
 
 function initializeImages() {
 
-    const images = $$("main img");
-
-    images.forEach(image => {
+    $$("main img").forEach(image => {
 
         const markAsFailed = () => {
 
             image.classList.add("image-error");
+
+            console.warn(
+                "Image could not be loaded:",
+                image.getAttribute("src")
+            );
 
         };
 
@@ -572,17 +532,17 @@ function initializeImages() {
 
         image.addEventListener(
             "load",
-            () => {
-
-                image.classList.remove("image-error");
-
-            }
+            () => image.classList.remove("image-error")
         );
 
         if (
+
             image.complete &&
+
             image.naturalWidth === 0 &&
+
             image.getAttribute("src")
+
         ) {
 
             markAsFailed();
@@ -613,8 +573,11 @@ function initializeScrollReveal() {
     const elements = $$(".reveal");
 
     if (
+
         prefersReducedMotion() ||
+
         !("IntersectionObserver" in window)
+
     ) {
 
         elements.forEach(showRevealElement);
@@ -623,9 +586,7 @@ function initializeScrollReveal() {
 
     }
 
-    DOM.body.classList.add(
-        "animations-ready"
-    );
+    DOM.body.classList.add("animations-ready");
 
     revealObserver = new IntersectionObserver(
 
@@ -639,13 +600,9 @@ function initializeScrollReveal() {
 
                 }
 
-                showRevealElement(
-                    entry.target
-                );
+                showRevealElement(entry.target);
 
-                revealObserver.unobserve(
-                    entry.target
-                );
+                revealObserver.unobserve(entry.target);
 
             });
 
@@ -687,9 +644,7 @@ function animateCounter(element) {
 
     completedCounters.add(element);
 
-    const target = Number(
-        element.dataset.target
-    );
+    const target = Number(element.dataset.target);
 
     if (!Number.isFinite(target)) {
 
@@ -707,6 +662,8 @@ function animateCounter(element) {
 
     const startedAt = performance.now();
 
+    let previousValue = -1;
+
     function animate(currentTime) {
 
         const progress = clamp(
@@ -721,14 +678,18 @@ function animateCounter(element) {
         );
 
         const value = Math.round(
-
             target * easeOutCubic(progress)
-
         );
 
-        element.textContent = value;
+        if (value !== previousValue) {
 
-        if (progress < 1) {
+            element.textContent = value;
+
+            previousValue = value;
+
+        }
+
+        if (progress < 1 && !prefersReducedMotion()) {
 
             requestAnimationFrame(animate);
 
@@ -750,14 +711,16 @@ function initializeCounters() {
     const counters = $$(".counter");
 
     if (
+
         prefersReducedMotion() ||
+
         !("IntersectionObserver" in window)
+
     ) {
 
         counters.forEach(element => {
 
-            element.textContent =
-                element.dataset.target;
+            element.textContent = element.dataset.target;
 
         });
 
@@ -771,17 +734,15 @@ function initializeCounters() {
 
             entries.forEach(entry => {
 
-                if (entry.isIntersecting) {
+                if (!entry.isIntersecting) {
 
-                    animateCounter(
-                        entry.target
-                    );
-
-                    observer.unobserve(
-                        entry.target
-                    );
+                    return;
 
                 }
+
+                animateCounter(entry.target);
+
+                observer.unobserve(entry.target);
 
             });
 
@@ -820,11 +781,10 @@ function getScrollProgress(element) {
 
     const height = viewportHeight();
 
-    const travelDistance = height + rect.height;
-
     return clamp(
 
-        (height - rect.top) / travelDistance,
+        (height - rect.top) /
+        (height + rect.height),
 
         0,
 
@@ -868,14 +828,9 @@ function updateHeroParallax() {
 
     }
 
-    if (
-        prefersReducedMotion() ||
-        !isDesktop()
-    ) {
+    if (prefersReducedMotion() || !isDesktop()) {
 
-        DOM.heroImage.style.removeProperty(
-            "transform"
-        );
+        DOM.heroImage.style.removeProperty("transform");
 
         return;
 
@@ -902,11 +857,10 @@ function updateHeroParallax() {
     const progress = scrollPosition / heroHeight;
 
     const translation =
+        scrollPosition * CONFIG.heroParallaxStrength;
 
-        scrollPosition *
-        CONFIG.heroParallaxStrength;
-
-    const scale = 1.03 + progress * 0.025;
+    const scale =
+        1.03 + progress * 0.025;
 
     DOM.heroImage.style.transform =
 
@@ -918,7 +872,7 @@ function updateHeroParallax() {
 
 
 /* ==========================================================
-   14. ARCHITECTURAL SCROLL COMPOSITION
+   14. ARCHITECTURAL COMPOSITION
 ========================================================== */
 
 function updateArchitectureComposition() {
@@ -956,14 +910,12 @@ function updateArchitectureComposition() {
 
     }
 
-    const progress = getScrollProgress(
-        composition
-    );
+    const progress = getScrollProgress(composition);
 
     const centeredProgress =
         (progress - 0.5) * 2;
 
-    const movementMultiplier =
+    const multiplier =
         isDesktop() ? 1 : 0.45;
 
     const horizontalMovement =
@@ -972,13 +924,11 @@ function updateArchitectureComposition() {
 
         CONFIG.architectureParallaxStrength *
 
-        movementMultiplier;
+        multiplier;
 
     const verticalMovement =
 
-        centeredProgress *
-        38 *
-        movementMultiplier;
+        centeredProgress * 38 * multiplier;
 
     const scale =
 
@@ -1010,13 +960,13 @@ function updateArchitectureComposition() {
 
     if (DOM.marquee) {
 
-        const marqueeDistance =
-            CONFIG.marqueeMovement *
-            movementMultiplier;
-
         const translateX =
 
-            -progress * marqueeDistance;
+            -progress *
+
+            CONFIG.marqueeMovement *
+
+            multiplier;
 
         DOM.marquee.style.transform =
 
@@ -1028,23 +978,22 @@ function updateArchitectureComposition() {
 
 
 /* ==========================================================
-   15. FEATURED PROJECT SCROLL ANIMATION
+   15. FEATURED PROJECT ANIMATION
 ========================================================== */
 
 function updateFeaturedProject() {
 
     const element = DOM.featuredProjectImage;
 
-    if (!element) {
+    const wrapper = DOM.featuredProject;
+
+    if (!element || !wrapper) {
 
         return;
 
     }
 
-    if (
-        prefersReducedMotion() ||
-        !isDesktop()
-    ) {
+    if (prefersReducedMotion() || !isDesktop()) {
 
         element.style.removeProperty("transform");
 
@@ -1052,20 +1001,19 @@ function updateFeaturedProject() {
 
     }
 
-    if (!isElementNearViewport(element)) {
+    if (!isElementNearViewport(wrapper)) {
 
         return;
 
     }
 
-    const rect = element.getBoundingClientRect();
+    const rect = wrapper.getBoundingClientRect();
 
     const height = viewportHeight();
 
     const progress = clamp(
 
-        (height - rect.top) /
-        (height * 0.8),
+        (height - rect.top) / (height * 0.8),
 
         0,
 
@@ -1073,12 +1021,9 @@ function updateFeaturedProject() {
 
     );
 
-    const easedProgress =
-        easeOutCubic(progress);
-
     const scale =
 
-        0.86 + easedProgress * 0.14;
+        0.86 + easeOutCubic(progress) * 0.14;
 
     element.style.transform =
 
@@ -1101,9 +1046,7 @@ function updateHeader() {
 
     if (STATE.menuOpen) {
 
-        DOM.header.classList.remove(
-            "is-hidden"
-        );
+        DOM.header.classList.remove("is-hidden");
 
         return;
 
@@ -1111,14 +1054,11 @@ function updateHeader() {
 
     const currentScroll = STATE.scrollY;
 
-    const previousScroll =
-        STATE.previousScrollY;
-
     const scrollDifference =
-        currentScroll - previousScroll;
 
-    const heroHeight =
-        DOM.hero.offsetHeight;
+        currentScroll - STATE.previousScrollY;
+
+    const heroHeight = DOM.hero.offsetHeight;
 
     const pastHero =
         currentScroll > heroHeight - 80;
@@ -1133,9 +1073,7 @@ function updateHeader() {
 
     if (nearTop || !pastHero) {
 
-        DOM.header.classList.remove(
-            "is-hidden"
-        );
+        DOM.header.classList.remove("is-hidden");
 
         return;
 
@@ -1143,15 +1081,11 @@ function updateHeader() {
 
     if (scrollDifference > 3) {
 
-        DOM.header.classList.add(
-            "is-hidden"
-        );
+        DOM.header.classList.add("is-hidden");
 
     } else if (scrollDifference < -3) {
 
-        DOM.header.classList.remove(
-            "is-hidden"
-        );
+        DOM.header.classList.remove("is-hidden");
 
     }
 
@@ -1159,12 +1093,18 @@ function updateHeader() {
 
 
 /* ==========================================================
-   17. UNIFIED SCROLL ANIMATION ENGINE
+   17. UNIFIED SCROLL ENGINE
 ========================================================== */
 
 function renderScrollFrame() {
 
     STATE.framePending = false;
+
+    if (document.hidden) {
+
+        return;
+
+    }
 
     STATE.scrollY = window.scrollY || 0;
 
@@ -1195,9 +1135,7 @@ function requestScrollFrame() {
 
     STATE.framePending = true;
 
-    requestAnimationFrame(
-        renderScrollFrame
-    );
+    requestAnimationFrame(renderScrollFrame);
 
 }
 
@@ -1236,10 +1174,15 @@ function initializeScrollEngine() {
 function openMobileMenu() {
 
     if (
+
         !DOM.mobileMenu ||
+
         !DOM.menuToggle ||
+
         STATE.menuOpen ||
+
         isDesktop()
+
     ) {
 
         return;
@@ -1248,17 +1191,11 @@ function openMobileMenu() {
 
     STATE.menuOpen = true;
 
-    DOM.mobileMenu.removeAttribute(
-        "inert"
-    );
+    DOM.mobileMenu.removeAttribute("inert");
 
-    DOM.mobileMenu.classList.add(
-        "is-open"
-    );
+    DOM.mobileMenu.classList.add("is-open");
 
-    DOM.menuToggle.classList.add(
-        "is-active"
-    );
+    DOM.menuToggle.classList.add("is-active");
 
     DOM.menuToggle.setAttribute(
         "aria-expanded",
@@ -1270,9 +1207,9 @@ function openMobileMenu() {
         "Close menu"
     );
 
-    DOM.header?.classList.remove(
-        "is-hidden"
-    );
+    DOM.header?.classList.remove("is-hidden");
+
+    hideCustomCursor();
 
     updateBodyScrollLock();
 
@@ -1281,10 +1218,7 @@ function openMobileMenu() {
 
 function closeMobileMenu() {
 
-    if (
-        !DOM.mobileMenu ||
-        !DOM.menuToggle
-    ) {
+    if (!DOM.mobileMenu || !DOM.menuToggle) {
 
         return;
 
@@ -1292,18 +1226,11 @@ function closeMobileMenu() {
 
     STATE.menuOpen = false;
 
-    DOM.mobileMenu.classList.remove(
-        "is-open"
-    );
+    DOM.mobileMenu.classList.remove("is-open");
 
-    DOM.mobileMenu.setAttribute(
-        "inert",
-        ""
-    );
+    DOM.mobileMenu.setAttribute("inert", "");
 
-    DOM.menuToggle.classList.remove(
-        "is-active"
-    );
+    DOM.menuToggle.classList.remove("is-active");
 
     DOM.menuToggle.setAttribute(
         "aria-expanded",
@@ -1324,10 +1251,7 @@ function closeMobileMenu() {
 
 function initializeMobileMenu() {
 
-    if (
-        !DOM.menuToggle ||
-        !DOM.mobileMenu
-    ) {
+    if (!DOM.menuToggle || !DOM.mobileMenu) {
 
         return;
 
@@ -1353,18 +1277,6 @@ function initializeMobileMenu() {
 
     );
 
-    $$("a", DOM.mobileMenu).forEach(link => {
-
-        link.addEventListener(
-
-            "click",
-
-            closeMobileMenu
-
-        );
-
-    });
-
     document.addEventListener(
 
         "keydown",
@@ -1372,8 +1284,11 @@ function initializeMobileMenu() {
         event => {
 
             if (
+
                 event.key === "Escape" &&
+
                 STATE.menuOpen
+
             ) {
 
                 closeMobileMenu();
@@ -1392,10 +1307,7 @@ function initializeMobileMenu() {
 
         () => {
 
-            if (
-                isDesktop() &&
-                STATE.menuOpen
-            ) {
+            if (isDesktop() && STATE.menuOpen) {
 
                 closeMobileMenu();
 
@@ -1445,8 +1357,7 @@ function initializeAnchorLinks() {
 
             event => {
 
-                const href =
-                    link.getAttribute("href");
+                const href = link.getAttribute("href");
 
                 if (!href || href === "#") {
 
@@ -1454,10 +1365,11 @@ function initializeAnchorLinks() {
 
                 }
 
-                const target =
-                    document.getElementById(
-                        href.substring(1)
-                    );
+                const target = document.getElementById(
+
+                    href.substring(1)
+
+                );
 
                 if (!target) {
 
@@ -1475,19 +1387,9 @@ function initializeAnchorLinks() {
 
                 scrollToElement(target);
 
-                if (
-                    window.location.hash !== href
-                ) {
+                if (window.location.hash !== href) {
 
-                    history.pushState(
-
-                        null,
-
-                        "",
-
-                        href
-
-                    );
+                    history.pushState(null, "", href);
 
                 }
 
@@ -1583,15 +1485,12 @@ function openProjectDialog(projectId) {
 
     populateProjectDialog(project);
 
-    STATE.dialogOpen = true;
-
-    hideCustomCursor();
-
-    updateBodyScrollLock();
-
     DOM.projectDialog.setAttribute(
+
         "aria-labelledby",
+
         "dialogTitle"
+
     );
 
     if (
@@ -1602,12 +1501,15 @@ function openProjectDialog(projectId) {
 
     } else {
 
-        DOM.projectDialog.setAttribute(
-            "open",
-            ""
-        );
+        DOM.projectDialog.setAttribute("open", "");
 
     }
+
+    STATE.dialogOpen = true;
+
+    hideCustomCursor();
+
+    updateBodyScrollLock();
 
     DOM.projectDialog.scrollTop = 0;
 
@@ -1623,8 +1525,11 @@ function handleProjectDialogClosed() {
     updateBodyScrollLock();
 
     if (
+
         STATE.lastFocusedElement &&
+
         typeof STATE.lastFocusedElement.focus === "function"
+
     ) {
 
         STATE.lastFocusedElement.focus({
@@ -1649,17 +1554,18 @@ function closeProjectDialog() {
     }
 
     if (
+
         typeof DOM.projectDialog.close === "function" &&
+
         DOM.projectDialog.open
+
     ) {
 
         DOM.projectDialog.close();
 
     } else {
 
-        DOM.projectDialog.removeAttribute(
-            "open"
-        );
+        DOM.projectDialog.removeAttribute("open");
 
         handleProjectDialogClosed();
 
@@ -1685,9 +1591,7 @@ function initializeProjectDialogs() {
             () => {
 
                 openProjectDialog(
-
                     button.dataset.project
-
                 );
 
             }
@@ -1718,9 +1622,7 @@ function initializeProjectDialogs() {
 
         event => {
 
-            if (
-                event.target !== DOM.projectDialog
-            ) {
+            if (event.target !== DOM.projectDialog) {
 
                 return;
 
@@ -1757,9 +1659,19 @@ function initializeProjectDialogs() {
 
         () => {
 
-            DOM.dialogImage.classList.add(
-                "image-error"
-            );
+            DOM.dialogImage.classList.add("image-error");
+
+        }
+
+    );
+
+    DOM.dialogImage?.addEventListener(
+
+        "load",
+
+        () => {
+
+            DOM.dialogImage.classList.remove("image-error");
 
         }
 
@@ -1824,28 +1736,23 @@ function renderCustomCursor() {
 
     const distanceX = Math.abs(
 
-        STATE.cursorTargetX -
-        STATE.cursorX
+        STATE.cursorTargetX - STATE.cursorX
 
     );
 
     const distanceY = Math.abs(
 
-        STATE.cursorTargetY -
-        STATE.cursorY
+        STATE.cursorTargetY - STATE.cursorY
 
     );
 
     const scaleDistance = Math.abs(
 
-        STATE.cursorTargetScale -
-        STATE.cursorScale
+        STATE.cursorTargetScale - STATE.cursorScale
 
     );
 
     if (
-
-        STATE.cursorVisible ||
 
         distanceX > 0.5 ||
 
@@ -1855,25 +1762,9 @@ function renderCustomCursor() {
 
     ) {
 
-        if (
+        STATE.cursorFrame =
 
-            distanceX > 0.5 ||
-
-            distanceY > 0.5 ||
-
-            scaleDistance > 0.01
-
-        ) {
-
-            STATE.cursorFrame =
-
-                requestAnimationFrame(
-
-                    renderCustomCursor
-
-                );
-
-        }
+            requestAnimationFrame(renderCustomCursor);
 
     }
 
@@ -1890,11 +1781,7 @@ function requestCursorFrame() {
 
     STATE.cursorFrame =
 
-        requestAnimationFrame(
-
-            renderCustomCursor
-
-        );
+        requestAnimationFrame(renderCustomCursor);
 
 }
 
@@ -1902,10 +1789,17 @@ function requestCursorFrame() {
 function showCustomCursor(text, event) {
 
     if (
+
         !supportsCustomCursor() ||
+
         !DOM.customCursor ||
+
         STATE.dialogOpen ||
-        STATE.menuOpen
+
+        STATE.menuOpen ||
+
+        STATE.loading
+
     ) {
 
         return;
@@ -1914,19 +1808,15 @@ function showCustomCursor(text, event) {
 
     if (event) {
 
-        STATE.cursorTargetX =
-            event.clientX;
+        STATE.cursorTargetX = event.clientX;
 
-        STATE.cursorTargetY =
-            event.clientY;
+        STATE.cursorTargetY = event.clientY;
 
         if (!STATE.cursorVisible) {
 
-            STATE.cursorX =
-                event.clientX;
+            STATE.cursorX = event.clientX;
 
-            STATE.cursorY =
-                event.clientY;
+            STATE.cursorY = event.clientY;
 
         }
 
@@ -1942,9 +1832,7 @@ function showCustomCursor(text, event) {
 
     }
 
-    DOM.customCursor.classList.add(
-        "is-visible"
-    );
+    DOM.customCursor.classList.add("is-visible");
 
     requestCursorFrame();
 
@@ -1957,9 +1845,7 @@ function hideCustomCursor() {
 
     STATE.cursorTargetScale = 0.7;
 
-    DOM.customCursor?.classList.remove(
-        "is-visible"
-    );
+    DOM.customCursor?.classList.remove("is-visible");
 
     if (DOM.customCursor) {
 
@@ -1985,19 +1871,20 @@ function initializeCustomCursor() {
         event => {
 
             if (
+
                 !STATE.cursorVisible ||
+
                 event.pointerType !== "mouse"
+
             ) {
 
                 return;
 
             }
 
-            STATE.cursorTargetX =
-                event.clientX;
+            STATE.cursorTargetX = event.clientX;
 
-            STATE.cursorTargetY =
-                event.clientY;
+            STATE.cursorTargetY = event.clientY;
 
             requestCursorFrame();
 
@@ -2015,20 +1902,15 @@ function initializeCustomCursor() {
 
             event => {
 
-                if (
-                    event.pointerType !== "mouse"
-                ) {
+                if (event.pointerType !== "mouse") {
 
                     return;
 
                 }
 
                 showCustomCursor(
-
                     "View project ↗",
-
                     event
-
                 );
 
             }
@@ -2119,6 +2001,7 @@ function initializeBackToTop() {
                     "",
 
                     window.location.pathname +
+
                     window.location.search
 
                 );
@@ -2152,9 +2035,7 @@ function resetScrollTransforms() {
 
     ].forEach(element => {
 
-        element?.style.removeProperty(
-            "transform"
-        );
+        element?.style.removeProperty("transform");
 
     });
 
@@ -2163,8 +2044,7 @@ function resetScrollTransforms() {
 
 function initializeResponsiveBehavior() {
 
-    let previousDesktopState =
-        isDesktop();
+    let previousDesktopState = isDesktop();
 
     window.addEventListener(
 
@@ -2172,12 +2052,14 @@ function initializeResponsiveBehavior() {
 
         () => {
 
-            const currentDesktopState =
-                isDesktop();
+            const currentDesktopState = isDesktop();
 
             if (
+
                 previousDesktopState !==
+
                 currentDesktopState
+
             ) {
 
                 resetScrollTransforms();
@@ -2205,11 +2087,7 @@ function initializeResponsiveBehavior() {
 
             revealObserver?.disconnect();
 
-            $$(".reveal").forEach(
-
-                showRevealElement
-
-            );
+            $$(".reveal").forEach(showRevealElement);
 
             $$(".counter").forEach(element => {
 
@@ -2247,9 +2125,7 @@ function initializeResponsiveBehavior() {
     ) {
 
         motionPreference.addListener(
-
             onMotionPreferenceChange
-
         );
 
     }
@@ -2317,10 +2193,15 @@ function initializeKeyboardAccessibility() {
             }
 
             if (
+
                 event.key === "Tab" &&
+
                 STATE.menuOpen &&
+
                 DOM.mobileMenu &&
+
                 DOM.menuToggle
+
             ) {
 
                 const focusableElements = [
@@ -2331,13 +2212,13 @@ function initializeKeyboardAccessibility() {
 
                 ];
 
-                const first =
-                    focusableElements[0];
+                const first = focusableElements[0];
 
-                const last =
-                    focusableElements[
-                        focusableElements.length - 1
-                    ];
+                const last = focusableElements[
+
+                    focusableElements.length - 1
+
+                ];
 
                 if (
 
@@ -2363,6 +2244,16 @@ function initializeKeyboardAccessibility() {
 
                     first.focus();
 
+                } else if (
+                    !focusableElements.includes(
+                        document.activeElement
+                    )
+                ) {
+
+                    event.preventDefault();
+
+                    first.focus();
+
                 }
 
             }
@@ -2375,7 +2266,7 @@ function initializeKeyboardAccessibility() {
 
 
 /* ==========================================================
-   26. SAFETY FALLBACK
+   26. INITIALIZATION ERROR FALLBACK
 ========================================================== */
 
 function recoverFromInitializationError(error) {
@@ -2414,22 +2305,17 @@ function recoverFromInitializationError(error) {
 
     );
 
-    DOM.body.style.removeProperty(
-        "overflow"
-    );
+    DOM.body.style.removeProperty("overflow");
 
     $$(".reveal").forEach(element => {
 
-        element.classList.add(
-            "is-visible"
-        );
+        element.classList.add("is-visible");
 
     });
 
     $$(".counter").forEach(element => {
 
-        element.textContent =
-            element.dataset.target;
+        element.textContent = element.dataset.target;
 
     });
 
@@ -2482,15 +2368,25 @@ function initializeVeldeStudio() {
 
         console.info(
 
-            "Velde® Studio successfully initialized."
+            "Velde® Studio v1.1 successfully initialized."
+
+        );
+
+        console.info(
+
+            "Image format: PNG"
+
+        );
+
+        console.info(
+
+            "Hosting compatibility: GitHub Pages"
 
         );
 
     } catch (error) {
 
-        recoverFromInitializationError(
-            error
-        );
+        recoverFromInitializationError(error);
 
     }
 
@@ -2523,9 +2419,12 @@ if (document.readyState === "loading") {
 /* ==========================================================
    END OF SCRIPT.JS
 
-   VELDE® STUDIO
-   Architecture & Interiors
+   VELDE® STUDIO — VERSION 1.1
 
    Built with native HTML, CSS and JavaScript.
-   No external animation dependencies.
+
+   No external dependencies.
+   No paid services.
+   No build process required.
+   GitHub Pages compatible.
 ========================================================== */
