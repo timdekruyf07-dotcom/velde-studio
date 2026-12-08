@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+
+    <title>Velde Studio</title>
+
+    <rect
+        width="128"
+        height="128"
+        fill="#eeeee3"
+    />
+
+    <path
+        d="M22 30 H39 L64 82 L89 30 H106 L64 109 Z"
+        fill="#20211d"
+    />
+
+    <circle
+        cx="111"
+        cy="19"
+        r="8"
+        fill="none"
+        stroke="#20211d"
+        stroke-width="1.5"
+    />
+
+    <text
+        x="111"
+        y="19.5"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="10"
+        font-weight="600"
+        fill="#20211d">R</text>
+
+</svg>
